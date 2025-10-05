@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Neumorphic Calendar</title>
+  <style>
+    :root{
+      --bg:#eef1f5; --card:#eef1f5; --text:#333; --muted:#8d95a6;
+      --accent:#6c5ce7; --accent-2:#00c896;
+      --shadow-light: rgba(255,255,255,0.9);
+      --shadow-dark: rgba(163,177,198,0.6);
+      --radius:18px;
+    }
+    html,body{height:100%;}
+    body{
+      margin:0;
+      font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;
+      background:var(--bg);
+      color:var(--text);
+      display:flex;align-items:center;justify-content:center;
+      padding:0; /* full-bleed */
+      min-height:100vh; /* ensure 100% on phones */
+    }
+
+    /* Full-viewport container */
+    .wrapper{
+      width:100%;
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:16px;
+      box-sizing:border-box;
+    }
+
+    .app{
+      width:100%;
+      max-width:1300px; /* wider but contained */
+      display:grid;
+      grid-template-columns: 360px 1fr; /* slightly wider sidebar for comfort */
+      gap:24px;
+    }
+
+    .neo{
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow:
+        8px 8px 16px var(--shadow-dark),
+        -8px -8px 16px var(--shadow-light);
+    }
+    .panel{ padding:18px 20px; }
+
+    .topbar{ display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
+    .time{
+      display:flex; align-items:center; gap:10px;
+      padding:10px 14px; border-radius:14px; color:#495062;
+      box-shadow: inset 4px 4px 8px var(--shadow-dark), inset -4px -4px 8px var(--shadow-light);
+    }
+    .sun{ width:10px; height:10px; border-radius:50%; background:#f7c948; box-shadow:0 0 10px #f7c948; }
+    .welcome{ color:#6b7280; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+    .section-title{ font-size:14px; color:#6b7280; margin:0 0 10px 0; }
+
+    .list{ display:flex; flex-direction:column; gap:10px; }
+    .item{
+      padding:12px; border-radius:12px; display:flex; align-items:center; justify-content:space-between; gap:10px;
+      box-shadow: inset 2px 2px 5px var(--shadow-dark), inset -2px -2px 5px var(--shadow-light);
+      color:#495062; font-size:14px;
+    }
+    .left{ display:flex; align-items:center; gap:10px; min-width:0; }
+    .dot{ width:8px; height:8px; border-radius:50%; }
+    .dot.purple{ background:#8e44ad; }
+    .dot.green{ background:#00c896; }
+    .dot.yellow{ background:#f6c445; }
+    .muted{ color: var(--muted); }
+    .inline-form{ display:flex; gap:8px; margin-top:10px; }
+    .in{
+      flex:1; min-width:0; padding:10px 12px; border:none; border-radius:12px; background:var(--card); color:#495062;
+      box-shadow: inset 4px 4px 8px var(--shadow-dark), inset -4px -4px 8px var(--shadow-light);
+    }
+    .btn-sm{
+      padding:10px 12px; border:none; border-radius:12px; background:var(--card); cursor:pointer; color:#495062;
+      box-shadow: 6px 6px 12px var(--shadow-dark), -6px -6px 12px var(--shadow-light);
+    }
+    .icon-btn{
+      min-width:38px; min-height:38px; display:grid; place-items:center; border:none; border-radius:10px; background:var(--card); cursor:pointer; color:#495062;
+      box-shadow: 6px 6px 12px var(--shadow-dark), -6px -6px 12px var(--shadow-light);
+    }
+    .del{ color:#e11d48; }
+
+    .calendar{ padding:20px; }
+    .cal-header{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; }
+    .nav{ display:flex; align-items:center; gap:8px; }
+    .btn{
+      width:40px; height:40px; display:grid; place-items:center; border:none; border-radius:50%; background:var(--card); color:#495062; cursor:pointer;
+      box-shadow: 6px 6px 12px var(--shadow-dark), -6px -6px 12px var(--shadow-light);
+    }
+    .btn:active{ box-shadow: inset 6px 6px 12px var(--shadow-dark), inset -6px -6px 12px var(--shadow-light); }
+    .select{
+      min-width:160px; padding:10px 14px; border:none; border-radius:14px; background:var(--card); color:#495062;
+      box-shadow: inset 4px 4px 8px var(--shadow-dark), inset -4px -4px 8px var(--shadow-light);
+      appearance:none;
+      background-image: linear-gradient(45deg, transparent 50%, #8d95a6 50%), linear-gradient(135deg, #8d95a6 50%, transparent 50%), linear-gradient(to right, transparent, transparent);
+      background-position: calc(100% - 20px) calc(1em + 2px), calc(100% - 15px) calc(1em + 2px), 100% 0;
+      background-size: 5px 5px, 5px 5px, 2.5em 2.5em;
+      background-repeat: no-repeat;
+    }
+
+    .grid{
+      margin-top:8px;
+      display:grid; grid-template-columns: repeat(7, 1fr); gap:10px;
+      padding:16px; border-radius:16px; background:var(--card);
+      box-shadow: inset 6px 6px 12px var(--shadow-dark), inset -6px -6px 12px var(--shadow-light);
+    }
+    .weekday{ text-align:center; font-size:12px; color:#6b7280; padding-bottom:6px; }
+
+    .cell{
+      position:relative; height:78px; border-radius:14px; display:flex; align-items:flex-start; justify-content:flex-end;
+      padding:10px; font-weight:600; color:#495062; background:var(--card);
+      box-shadow: 6px 6px 12px var(--shadow-dark), -6px -6px 12px var(--shadow-light);
+    }
+    .cell:hover{ outline: 2px solid rgba(108,92,231,0.15); }
+    .cell.inactive{ color:#a2a9b8; opacity:0.7; }
+
+    .badge{
+      position:absolute; left:10px; bottom:10px; font-size:11px; color:#6b7280;
+      padding:4px 8px; border-radius:20px; background:var(--card);
+      box-shadow: inset 2px 2px 4px var(--shadow-dark), inset -2px -2px 4px var(--shadow-light);
+    }
+    .today{ color:#fff; background:linear-gradient(135deg, var(--accent), #8a7cf6); box-shadow:none; }
+    .event-dot{ position:absolute; left:12px; top:12px; width:7px; height:7px; border-radius:50%; background: var(--accent-2); }
+
+    .share{ margin-top:16px; display:flex; align-items:center; gap:10px; justify-content:space-between; flex-wrap:wrap; }
+    .credit{ padding:10px 14px; border-radius:14px; text-decoration:none; color:#495062; background:var(--card);
+      box-shadow: 6px 6px 12px var(--shadow-dark), -6px -6px 12px var(--shadow-light);
+    }
+
+    /* Mobile: single column, fills width */
+    @media (max-width: 900px){
+      .app{ grid-template-columns: 1fr; }
+      .calendar{ padding:16px; }
+      .select{ min-width:120px; }
+      .cell{ height:64px; }
+    }
+
+    /* Simple modal for name prompt */
+    .modal-backdrop{
+      position:fixed; inset:0; background:rgba(0,0,0,0.25);
+      display:none; align-items:center; justify-content:center; z-index:50;
+    }
+    .modal{
+      width:min(420px, 92vw);
+      background:var(--card);
+      border-radius:20px;
+      padding:20px;
+      box-shadow: 10px 10px 24px var(--shadow-dark), -10px -10px 24px var(--shadow-light);
+    }
+    .modal h2{ margin:0 0 10px 0; font-size:18px; color:#495062; }
+    .modal p{ margin:0 0 12px 0; color:#6b7280; font-size:14px; }
+    .modal .row{ display:flex; gap:10px; }
+    .modal input{
+      flex:1; padding:12px 14px; border:none; border-radius:14px; background:var(--card); color:#495062;
+      box-shadow: inset 4px 4px 8px var(--shadow-dark), inset -4px -4px 8px var(--shadow-light);
+    }
+    .modal button{
+      padding:12px 16px; border:none; border-radius:14px; background:var(--card); color:#495062; cursor:pointer;
+      box-shadow: 6px 6px 12px var(--shadow-dark), -6px -6px 12px var(--shadow-light);
+      white-space:nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <div class="app">
+      <!-- Sidebar -->
+      <div class="neo panel">
+        <div class="topbar">
+          <div class="time"><span class="sun"></span><span id="clock">--:--</span></div>
+          <div class="welcome" id="welcomeText">Welcome</div>
+        </div>
+
+        <h3 class="section-title">Upcoming events</h3>
+        <div class="list" id="upcoming"></div>
+        <form id="eventForm" class="inline-form" autocomplete="off">
+          <input class="in" id="eventTitle" placeholder="Event title e.g., Workshop" required />
+          <input class="in" id="eventDate" type="date" required />
+          <button class="btn-sm" type="submit">Add</button>
+        </form>
+
+        <div style="height:16px"></div>
+
+        <h3 class="section-title">To‑do list</h3>
+        <div class="list" id="todos"></div>
+        <form id="todoForm" class="inline-form" autocomplete="off">
+          <input class="in" id="todoText" placeholder="New task..." required />
+          <button class="btn-sm" type="submit">Add</button>
+        </form>
+      </div>
+
+      <!-- Calendar -->
+      <div class="neo calendar">
+        <div class="cal-header">
+          <div class="nav">
+            <button class="btn" id="prevBtn" aria-label="Previous month">◀</button>
+            <button class="btn" id="nextBtn" aria-label="Next month">▶</button>
+            <button class="btn" id="todayBtn" aria-label="Jump to today">●</button>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;">
+            <select id="monthSelect" class="select" aria-label="Month"></select>
+            <select id="yearSelect" class="select" aria-label="Year"></select>
+          </div>
+        </div>
+
+        <div class="grid" id="weeknames"></div>
+        <div class="grid" id="calendarGrid" aria-live="polite"></div>
+
+        <div class="share">
+          <!-- Removed social chips as requested -->
+          <a class="credit" id="creditLink" href="https://github.com/sp4yadavraj" target="_blank" rel="noopener">Made by @sp4yadavraj</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Name prompt modal -->
+  <div class="modal-backdrop" id="nameModal">
+    <div class="modal">
+      <h2>Welcome</h2>
+      <p>Enter a name to personalize the calendar.</p>
+      <div class="row">
+        <input id="nameInput" placeholder="Type name..." />
+        <button id="saveNameBtn">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Same dynamic calendar principles and localStorage persistence. [web:3][web:9][web:10]
+    const months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+    const weekShort = ["SUN","MON","TUE","WED","THU","FRI","SAT"]; // Sunday-first. [web:10]
+    const state = {
+      viewYear: new Date().getFullYear(),
+      viewMonth: new Date().getMonth(),
+      today: new Date(),
+      events: {},
+      todos: []
+    };
+
+    const LS_EVENTS = "neo_calendar_events_v1";
+    const LS_TODOS  = "neo_calendar_todos_v1";
+    const LS_NAME   = "neo_calendar_username_v1";
+
+    function loadData(){
+      state.events = JSON.parse(localStorage.getItem(LS_EVENTS) || "{}");
+      state.todos  = JSON.parse(localStorage.getItem(LS_TODOS)  || "[]");
+    }
+    function saveEvents(){ localStorage.setItem(LS_EVENTS, JSON.stringify(state.events)); }
+    function saveTodos(){ localStorage.setItem(LS_TODOS, JSON.stringify(state.todos)); }
+
+    const monthSelect = document.getElementById("monthSelect");
+    const yearSelect  = document.getElementById("yearSelect");
+    const grid        = document.getElementById("calendarGrid");
+    const weeknames   = document.getElementById("weeknames");
+    const upcomingBox = document.getElementById("upcoming");
+    const todosBox    = document.getElementById("todos");
+    const welcomeText = document.getElementById("welcomeText");
+
+    function renderWeekNames(){
+      weeknames.innerHTML = "";
+      weekShort.forEach(w=>{
+        const d = document.createElement("div");
+        d.className = "weekday";
+        d.textContent = w;
+        weeknames.appendChild(d);
+      });
+    }
+    function pad(n){ return n.toString().padStart(2,"0"); }
+    function iso(y,m,d){ return `${y}-${pad(m+1)}-${pad(d)}`; }
+    function daysInMonth(y,m){ return new Date(y, m+1, 0).getDate(); } // [web:10]
+    function firstDayIndex(y,m){ return new Date(y, m, 1).getDay(); }  // [web:10]
+    function sameDate(a,b){ return a.getFullYear()===b.getFullYear() && a.getMonth()===b.getMonth() && a.getDate()===b.getDate(); }
+
+    function buildMonthCells(y,m){
+      const cells = [];
+      const currentMonthDays = daysInMonth(y,m);
+      const startIdx = firstDayIndex(y,m);
+
+      const prevMonth = m===0 ? 11 : m-1;
+      const prevYear  = m===0 ? y-1 : y;
+      const prevDays  = daysInMonth(prevYear, prevMonth);
+      for(let i=0;i<startIdx;i++){
+        const dateNum = prevDays - startIdx + i + 1;
+        cells.push({ y: prevYear, m: prevMonth, d: dateNum, inactive:true });
+      }
+      for(let d=1; d<=currentMonthDays; d++){ cells.push({ y, m, d, inactive:false }); }
+      const total = 42;
+      const nextCount = total - cells.length;
+      const nextMonth = m===11 ? 0 : m+1;
+      const nextYear  = m===11 ? y+1 : y;
+      for(let d=1; d<=nextCount; d++){ cells.push({ y: nextYear, m: nextMonth, d, inactive:true }); }
+      return cells;
+    }
+
+    function renderCalendar(){
+      if(monthSelect.options.length===0){
+        months.forEach((name,i)=>{
+          const opt = document.createElement("option");
+          opt.value = i; opt.textContent = name;
+          monthSelect.appendChild(opt);
+        });
+      }
+      if(yearSelect.options.length===0){
+        const base = state.today.getFullYear();
+        for(let y=base-50; y<=base+50; y++){
+          const opt = document.createElement("option");
+          opt.value = y; opt.textContent = y;
+          yearSelect.appendChild(opt);
+        }
+      }
+      monthSelect.value = state.viewMonth;
+      yearSelect.value  = state.viewYear;
+
+      grid.innerHTML = "";
+      const cells = buildMonthCells(state.viewYear, state.viewMonth);
+      cells.forEach(c=>{
+        const div = document.createElement("div");
+        div.className = "cell" + (c.inactive ? " inactive" : "");
+        const dateObj = new Date(c.y, c.m, c.d);
+        if(sameDate(dateObj, state.today)) div.classList.add("today");
+
+        const label = document.createElement("span");
+        label.textContent = c.d;
+        div.appendChild(label);
+
+        const key = iso(c.y, c.m, c.d);
+        const events = state.events[key] || [];
+        if(events.length){
+          const dot = document.createElement("span");
+          dot.className = "event-dot";
+          div.appendChild(dot);
+
+          const badge = document.createElement("span");
+          badge.className = "badge";
+          badge.textContent = events[0].title + (events.length>1 ? ` +${events.length-1}` : "");
+          div.appendChild(badge);
+        }
+        div.title = dateObj.toDateString();
+        grid.appendChild(div);
+      });
+    }
+
+    function upcomingEvents(){
+      const all = [];
+      Object.entries(state.events).forEach(([k,arr])=>{
+        arr.forEach(ev=> all.push({ date:k, title:ev.title }));
+      });
+      all.sort((a,b)=> new Date(a.date) - new Date(b.date));
+      const nowIso = new Date().toISOString().slice(0,10);
+      return all.filter(e=> e.date >= nowIso).slice(0,10);
+    }
+    function renderUpcoming(){
+      upcomingBox.innerHTML = "";
+      const items = upcomingEvents();
+      if(items.length===0){
+        const empty = document.createElement("div");
+        empty.className = "item";
+        empty.innerHTML = `<div class="left"><span class="dot yellow"></span><span class="muted">No upcoming events</span></div>`;
+        upcomingBox.appendChild(empty);
+        return;
+      }
+      items.forEach(ev=>{
+        const row = document.createElement("div");
+        row.className = "item";
+        row.innerHTML = `
+          <div class="left">
+            <span class="dot green"></span>
+            <div style="display:flex;flex-direction:column;gap:2px;min-width:0;">
+              <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${ev.title}</span>
+              <span class="muted" style="font-size:12px;">${ev.date}</span>
+            </div>
+          </div>
+          <button class="icon-btn del" title="Delete" aria-label="Delete event">✕</button>
+        `;
+        row.querySelector(".del").addEventListener("click", ()=>{
+          const arr = state.events[ev.date] || [];
+          const idx = arr.findIndex(a=> a.title===ev.title);
+          if(idx>-1){ arr.splice(idx,1); if(!arr.length) delete state.events[ev.date]; saveEvents(); refresh(); }
+        });
+        upcomingBox.appendChild(row);
+      });
+    }
+
+    function renderTodos(){
+      todosBox.innerHTML = "";
+      if(state.todos.length===0){
+        const empty = document.createElement("div");
+        empty.className = "item";
+        empty.innerHTML = `<div class="left"><span class="dot purple"></span><span class="muted">No tasks</span></div>`;
+        todosBox.appendChild(empty);
+        return;
+      }
+      state.todos.forEach(t=>{
+        const row = document.createElement("div");
+        row.className = "item";
+        row.innerHTML = `
+          <div class="left">
+            <input type="checkbox" ${t.done?"checked":""} aria-label="Toggle task" />
+            <span style="text-decoration:${t.done?'line-through':'none'}">${t.text}</span>
+          </div>
+          <button class="icon-btn del" title="Delete task" aria-label="Delete task">✕</button>
+        `;
+        row.querySelector('input').addEventListener('change', (e)=>{
+          t.done = e.target.checked; saveTodos(); renderTodos();
+        });
+        row.querySelector('.del').addEventListener('click', ()=>{
+          state.todos = state.todos.filter(x=> x.id!==t.id); saveTodos(); renderTodos();
+        });
+        todosBox.appendChild(row);
+      });
+    }
+
+    // Forms
+    document.getElementById("eventForm").addEventListener("submit", e=>{
+      e.preventDefault();
+      const title = document.getElementById("eventTitle").value.trim();
+      const date  = document.getElementById("eventDate").value;
+      if(!title || !date) return;
+      const id = crypto.randomUUID();
+      state.events[date] = state.events[date] || [];
+      state.events[date].push({ id, title });
+      saveEvents();
+      e.target.reset();
+      refresh();
+    });
+    document.getElementById("todoForm").addEventListener("submit", e=>{
+      e.preventDefault();
+      const text = document.getElementById("todoText").value.trim();
+      if(!text) return;
+      state.todos.push({ id: crypto.randomUUID(), text, done:false });
+      saveTodos();
+      e.target.reset();
+      renderTodos();
+    });
+
+    // Navigation
+    document.getElementById("prevBtn").addEventListener("click", ()=>{
+      const m = state.viewMonth - 1;
+      if(m < 0){ state.viewMonth = 11; state.viewYear -= 1; }
+      else { state.viewMonth = m; }
+      renderCalendar();
+    });
+    document.getElementById("nextBtn").addEventListener("click", ()=>{
+      const m = state.viewMonth + 1;
+      if(m > 11){ state.viewMonth = 0; state.viewYear += 1; }
+      else { state.viewMonth = m; }
+      renderCalendar();
+    });
+    document.getElementById("todayBtn").addEventListener("click", ()=>{
+      state.viewYear = state.today.getFullYear();
+      state.viewMonth = state.today.getMonth();
+      renderCalendar();
+    });
+    monthSelect.addEventListener("change", e=>{ state.viewMonth = Number(e.target.value); renderCalendar(); });
+    yearSelect.addEventListener("change",  e=>{ state.viewYear  = Number(e.target.value); renderCalendar(); });
+
+    // Clock
+    function tickClock(){
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2,"0");
+      const mm = String(now.getMinutes()).padStart(2,"0");
+      document.getElementById("clock").textContent = `${hh}:${mm}`;
+    }
+    setInterval(tickClock, 1000); tickClock();
+
+    function refresh(){ renderCalendar(); renderUpcoming(); }
+
+    // Modal logic
+    const nameModal   = document.getElementById("nameModal");
+    const nameInput   = document.getElementById("nameInput");
+    const saveNameBtn = document.getElementById("saveNameBtn");
+
+    function maybeAskName(){
+      const saved = localStorage.getItem(LS_NAME);
+      if(saved && saved.trim()){
+        welcomeText.textContent = `Welcome, ${saved}`;
+        return;
+      }
+      nameModal.style.display = "flex";
+      nameInput.focus();
+    }
+
+    function saveName(){
+      const v = nameInput.value.trim();
+      if(!v) return;
+      localStorage.setItem(LS_NAME, v);
+      welcomeText.textContent = `Welcome, ${v}`;
+      nameModal.style.display = "none";
+    }
+
+    saveNameBtn.addEventListener("click", saveName);
+    nameInput.addEventListener("keydown", (e)=>{ if(e.key==="Enter"){ e.preventDefault(); saveName(); } });
+
+    // Init
+    function init(){
+      loadData();
+      renderWeekNames();
+      renderCalendar();
+      renderUpcoming();
+      renderTodos();
+      const credit = document.getElementById("creditLink");
+      credit.href = "https://github.com/sp4yadavraj";
+      credit.textContent = "Made by @sp4yadavraj";
+      maybeAskName();
+    }
+    init();
+  </script>
+</body>
+</html>
